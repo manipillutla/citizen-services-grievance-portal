@@ -158,3 +158,4 @@ Also implemented and verified with plain Java: `ReferenceNumberGenerator` (FD-18
 ## 9. UI coverage against the design pack
 
 The visual reference is `docs/design/CivicConnect_Figma_Design_Pack.html` (110 frames). `docs/design/UI-COVERAGE.md` lists every frame with its status (implemented, partial, API ready, not started), the MVP slice it belongs to and where the code differs from the frame. At the time of writing: 12 frames implemented, 12 partial (placeholder dashboards and CSS foundations), 3 with a ready API but no UI, and 68 not started, out of 95 screens and components.
+"# citizen-services-grievance-portal" 
