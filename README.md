@@ -161,4 +161,5 @@ Also implemented and verified with plain Java: `ReferenceNumberGenerator` (FD-18
 The visual reference is `docs/design/CivicConnect_Figma_Design_Pack.html` (110 frames). `docs/design/UI-COVERAGE.md` lists every frame with its status (implemented, partial, API ready, not started), the MVP slice it belongs to and where the code differs from the frame. At the time of writing: 12 frames implemented, 12 partial (placeholder dashboards and CSS foundations), 3 with a ready API but no UI, and 68 not started, out of 95 screens and components.
 #   c i t i z e n - s e r v i c e s - g r i e v a n c e - p o r t a l  
  #   c i t i z e n - s e r v i c e s - g r i e v a n c e - p o r t a l  
+ #   c i t i z e n - s e r v i c e s - g r i e v a n c e - p o r t a l  
  
