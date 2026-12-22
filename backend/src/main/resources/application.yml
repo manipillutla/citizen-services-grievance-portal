@@ -27,7 +27,7 @@ app:
       cookie-secure: ${COOKIE_SECURE:true}
 
 server:
-  port: 8080
+  port: ${PORT:8080}
   shutdown: graceful
 
 management:

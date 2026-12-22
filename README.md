@@ -42,13 +42,12 @@ Items marked `PROPOSED` in SRS section 19 still need owner approval.
 - API documentation: OpenAPI.
 - Use synthetic demo data only; do not use real citizen sensitive information or Aadhaar.
 - No microservices, Kafka, native mobile app, or real government integration in the MVP unless separately approved.
+- Initial hosting target: one Render Docker web service (frontend + backend on one origin) with Neon PostgreSQL; see `deployment/DEPLOYMENT.md`.
 - Develop one small feature at a time: requirements → design → backend → tests → frontend → integration → documentation → commit.
 
 ## 4. Current project status and next step
 
-The planning documents are prepared, but source-code implementation is **not verified as started or completed**.
-
-**Start at Detailed Development Plan v2.2, Phase 1 — Development Environment Setup.**
+Implementation progress is recorded in the implementation log below; several planned screens and integrations remain incomplete. Do not treat the current application as a finished public-service system. For the initial portfolio deployment, follow [`deployment/DEPLOYMENT.md`](deployment/DEPLOYMENT.md).
 
 First inspect installed tools and machine resources (JDK 21, Git, Node.js/npm, PostgreSQL, editor, disk space and available RAM). Report what is already installed and install only what is missing or needed.
 
@@ -159,8 +158,3 @@ Also implemented and verified with plain Java: `ReferenceNumberGenerator` (FD-18
 ## 9. UI coverage against the design pack
 
 The visual reference is `docs/design/CivicConnect_Figma_Design_Pack.html` (110 frames). `docs/design/UI-COVERAGE.md` lists every frame with its status (implemented, partial, API ready, not started), the MVP slice it belongs to and where the code differs from the frame. At the time of writing: 12 frames implemented, 12 partial (placeholder dashboards and CSS foundations), 3 with a ready API but no UI, and 68 not started, out of 95 screens and components.
-#   c i t i z e n - s e r v i c e s - g r i e v a n c e - p o r t a l  
- #   c i t i z e n - s e r v i c e s - g r i e v a n c e - p o r t a l  
- #   c i t i z e n - s e r v i c e s - g r i e v a n c e - p o r t a l  
- #   c i t i z e n - s e r v i c e s - g r i e v a n c e - p o r t a l  
- 
