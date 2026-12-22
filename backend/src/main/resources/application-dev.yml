@@ -1,0 +1,13 @@
+# Local development profile: also loads the synthetic demo users (db/demo).
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo
+app:
+  security:
+    jwt:
+      secret: dev-only-secret-never-use-in-production-0123456789abcdef
+    refresh:
+      cookie-secure: false            # plain http://localhost in development
+logging:
+  level:
+    com.civicportal: DEBUG

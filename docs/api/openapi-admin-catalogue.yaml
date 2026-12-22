@@ -1,0 +1,315 @@
+openapi: 3.0.3
+info:
+  title: Citizen Services & Grievance Portal - Admin catalogue API (slice 4)
+  version: 0.1.0
+  description: |
+    Departments, complaint categories and subcategories, and the read-side catalogue used by the complaint form.
+    Source requirements: SRS v0.3 FR-04A, FR-04C, FR-16, FD-12, FD-26, FD-27, BR-25. Portfolio/demo project.
+
+    Rules: nothing is ever deleted (items are deactivated, so existing complaints stay readable); the Central Triage
+    department cannot be deactivated; a department that is still the routing target of an active rule, or still has
+    active staff, cannot be deactivated; every change is written to the audit log. All /admin endpoints require the
+    SUPER_ADMIN role. Errors use application/problem+json (see the auth contract).
+servers:
+  - url: http://localhost:8080/api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: Catalogue (read)
+  - name: Admin departments
+  - name: Admin catalogue
+paths:
+  /catalogue/categories:
+    get:
+      tags: [Catalogue (read)]
+      summary: Active categories with their active subcategories (any signed-in user)
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CatalogueCategory' }
+  /catalogue/categories/{categoryId}/subcategories:
+    get:
+      tags: [Catalogue (read)]
+      summary: Active subcategories of one active category
+      parameters:
+        - { name: categoryId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CatalogueSubcategory' }
+        '404': { description: CATEGORY_NOT_FOUND (unknown or inactive category) }
+  /catalogue/areas:
+    get:
+      tags: [Catalogue (read)]
+      summary: Active wards/zones (any signed-in user)
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Area' }
+  /admin/departments:
+    get:
+      tags: [Admin departments]
+      summary: All departments including inactive
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Department' }
+    post:
+      tags: [Admin departments]
+      summary: Create a department (code is permanent)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateDepartment' }
+      responses:
+        '201': { description: Created }
+        '400': { description: VALIDATION_ERROR }
+        '409': { description: CODE_ALREADY_EXISTS }
+  /admin/departments/{id}:
+    patch:
+      tags: [Admin departments]
+      summary: Partial update (null = unchanged; empty description or email clears it)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateDepartment' }
+      responses:
+        '200': { description: Updated }
+        '404': { description: DEPARTMENT_NOT_FOUND }
+        '409': { description: 'TRIAGE_DEPARTMENT_REQUIRED, DEPARTMENT_IN_USE or DEPARTMENT_HAS_STAFF (on deactivation)' }
+  /admin/catalogue/categories:
+    get:
+      tags: [Admin catalogue]
+      summary: All categories including inactive, with their default department
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CategoryAdmin' }
+    post:
+      tags: [Admin catalogue]
+      summary: Create a category, optionally with its default routing department
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCategory' }
+      responses:
+        '201': { description: Created }
+        '400': { description: 'VALIDATION_ERROR (for example defaultDepartmentId must be an active department other than Central Triage)' }
+        '409': { description: CODE_ALREADY_EXISTS }
+  /admin/catalogue/categories/{id}:
+    patch:
+      tags: [Admin catalogue]
+      summary: Partial update; clearDefaultDepartment=true removes the default routing (complaints then go to Central Triage)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateCategory' }
+      responses:
+        '200': { description: Updated }
+        '404': { description: CATEGORY_NOT_FOUND }
+  /admin/catalogue/subcategories:
+    get:
+      tags: [Admin catalogue]
+      summary: All subcategories including inactive (optionally one category)
+      parameters:
+        - { name: categoryId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SubcategoryAdmin' }
+    post:
+      tags: [Admin catalogue]
+      summary: Create a subcategory (code and category are permanent)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateSubcategory' }
+      responses:
+        '201': { description: Created }
+        '400': { description: VALIDATION_ERROR (unknown categoryId or priorityPolicyId are reported as field errors) }
+        '409': { description: CODE_ALREADY_EXISTS }
+  /admin/catalogue/subcategories/{id}:
+    patch:
+      tags: [Admin catalogue]
+      summary: Partial update
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateSubcategory' }
+      responses:
+        '200': { description: Updated }
+        '404': { description: SUBCATEGORY_NOT_FOUND }
+  /admin/priority-policies:
+    get:
+      tags: [Admin catalogue]
+      summary: Active base-priority policies (read only; used as a drop-down)
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PriorityPolicy' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Area:
+      type: object
+      properties: { id: { type: string, format: uuid }, code: { type: string }, name: { type: string } }
+    Department:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        contactEmail: { type: string, nullable: true }
+        triage: { type: boolean }
+        active: { type: boolean }
+    CreateDepartment:
+      type: object
+      required: [code, name]
+      properties:
+        code: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,39}$' }
+        name: { type: string, maxLength: 150 }
+        description: { type: string, maxLength: 500 }
+        contactEmail: { type: string, format: email }
+    UpdateDepartment:
+      type: object
+      properties:
+        name: { type: string, maxLength: 150 }
+        description: { type: string, maxLength: 500 }
+        contactEmail: { type: string, format: email }
+        active: { type: boolean }
+    CatalogueSubcategory:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        formGuidance: { type: string, nullable: true }
+        emergencyGuidanceRequired: { type: boolean }
+        askSafetyRisk: { type: boolean }
+        askMultipleLocations: { type: boolean }
+        askFacilityOutage: { type: boolean }
+    CatalogueCategory:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        subcategories:
+          type: array
+          items: { $ref: '#/components/schemas/CatalogueSubcategory' }
+    CategoryAdmin:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        sortOrder: { type: integer }
+        active: { type: boolean }
+        defaultDepartmentId: { type: string, format: uuid, nullable: true }
+    CreateCategory:
+      type: object
+      required: [code, name]
+      properties:
+        code: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,39}$' }
+        name: { type: string, maxLength: 150 }
+        description: { type: string, maxLength: 500 }
+        sortOrder: { type: integer, minimum: 0 }
+        defaultDepartmentId: { type: string, format: uuid }
+    UpdateCategory:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        sortOrder: { type: integer, minimum: 0 }
+        active: { type: boolean }
+        defaultDepartmentId: { type: string, format: uuid }
+        clearDefaultDepartment: { type: boolean }
+    SubcategoryAdmin:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        categoryId: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        formGuidance: { type: string, nullable: true }
+        sortOrder: { type: integer }
+        priorityPolicyId: { type: string, format: uuid }
+        emergencyGuidanceRequired: { type: boolean }
+        askSafetyRisk: { type: boolean }
+        askMultipleLocations: { type: boolean }
+        askFacilityOutage: { type: boolean }
+        active: { type: boolean }
+    CreateSubcategory:
+      type: object
+      required: [categoryId, code, name, priorityPolicyId]
+      properties:
+        categoryId: { type: string, format: uuid }
+        code: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,59}$' }
+        name: { type: string, maxLength: 150 }
+        description: { type: string, maxLength: 500 }
+        formGuidance: { type: string, maxLength: 1000 }
+        sortOrder: { type: integer, minimum: 0 }
+        priorityPolicyId: { type: string, format: uuid }
+        emergencyGuidanceRequired: { type: boolean }
+        askSafetyRisk: { type: boolean }
+        askMultipleLocations: { type: boolean }
+        askFacilityOutage: { type: boolean }
+    UpdateSubcategory:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        formGuidance: { type: string }
+        sortOrder: { type: integer, minimum: 0 }
+        priorityPolicyId: { type: string, format: uuid }
+        emergencyGuidanceRequired: { type: boolean }
+        askSafetyRisk: { type: boolean }
+        askMultipleLocations: { type: boolean }
+        askFacilityOutage: { type: boolean }
+        active: { type: boolean }
+    PriorityPolicy:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        defaultPriority: { type: string, enum: [LOW, NORMAL, HIGH, URGENT] }

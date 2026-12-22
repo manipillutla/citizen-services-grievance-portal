@@ -1,0 +1,14 @@
+# Used by database-backed integration tests (enabled with RUN_DB_TESTS=true).
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/grievance_portal_test}
+    username: ${TEST_DB_USERNAME:grievance_app}
+    password: ${TEST_DB_PASSWORD:change-me-locally}
+  flyway:
+    locations: classpath:db/migration
+app:
+  security:
+    jwt:
+      secret: test-only-secret-0123456789-0123456789-abcdef
+    refresh:
+      cookie-secure: false
