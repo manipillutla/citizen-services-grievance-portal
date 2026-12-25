@@ -1,3 +1,4 @@
+import { EmptyState } from '../../components/ListControls'
 import { useState } from 'react'
 import { listCategories, listDepartments, listSubcategories, type CategoryAdmin } from '../../api/admin'
 import Modal from '../../components/Modal'
@@ -10,6 +11,7 @@ import CategoryForm from './forms/CategoryForm'
 export const CATALOGUE_TABS = [
   { to: '/admin/catalogue/categories', label: 'Categories' },
   { to: '/admin/catalogue/subcategories', label: 'Subcategories' },
+  { to: '/admin/catalogue/routing', label: 'Routing rules' },
 ]
 
 async function loadCategoriesPage() {
@@ -52,21 +54,22 @@ export default function AdminCategoriesPage() {
             <div className="table-wrap">
               <table className="table">
                 <caption className="visually-hidden">Categories</caption>
-                <thead><tr><th scope="col">Code</th><th scope="col">Category</th><th scope="col">Subcategories</th><th scope="col">Default department</th><th scope="col">Status</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr></thead>
+                <thead><tr><th scope="col">Code</th><th scope="col">Category</th><th className="numeric-cell" scope="col">Subcategories</th><th scope="col">Default department</th><th scope="col">Status</th><th scope="col" className="action-header"><span className="visually-hidden">Actions</span></th></tr></thead>
                 <tbody>
                   {categories.map((c) => (
                     <tr key={c.id}>
                       <td className="code">{c.code}</td>
                       <td>{c.name}</td>
-                      <td>{subcategories.filter((s) => s.categoryId === c.id).length}</td>
+                      <td className="numeric-cell">{subcategories.filter((s) => s.categoryId === c.id).length}</td>
                       <td>{c.defaultDepartmentId ? departmentName.get(c.defaultDepartmentId) ?? 'Unknown' : 'None (Central Triage)'}</td>
                       <td><ActivePill active={c.active} /></td>
-                      <td><button type="button" className="btn2 btn-sm" aria-label={`Edit category ${c.name}`}
+                      <td className="action-cell"><button type="button" className="btn2 btn-sm" aria-label={`Edit category ${c.name}`}
                         onClick={() => { setNotice(null); setEditor({ category: c }) }}>Edit</button></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              {!categories.length && <EmptyState title="No categories found."/>}
             </div>
             <p className="hint">A category without a default department sends its complaints to Central Triage.</p>
             {editor && (

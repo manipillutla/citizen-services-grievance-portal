@@ -30,16 +30,26 @@ public class UserRepository {
             rs.getString("password_hash"),
             rs.getString("account_status"),
             rs.getInt("failed_login_count"),
-            lockedUntil == null ? null : lockedUntil.toInstant());
+            lockedUntil == null ? null : lockedUntil.toInstant(), rs.getLong("session_version"));
     };
 
     private static final String ACCOUNT_COLUMNS =
-        "select id, email, password_hash, account_status, failed_login_count, locked_until from users ";
+        "select id, email, password_hash, account_status, failed_login_count, locked_until, session_version from users ";
 
     private final JdbcClient jdbc;
 
     public UserRepository(JdbcClient jdbc) {
         this.jdbc = jdbc;
+    }
+
+    public record ActiveSession(long version,List<String> roles) {}
+    public Optional<ActiveSession> activeSession(UUID id) {
+        return jdbc.sql("""
+            select u.session_version,
+                array(select r.code from user_role_assignments a join roles r on r.id=a.role_id where a.user_id=u.id order by r.code) roles
+            from users u where u.id=:id and u.account_status='ACTIVE'
+            """).param("id",id).query((rs,n)->new ActiveSession(rs.getLong("session_version"),
+            java.util.Arrays.stream((Object[])rs.getArray("roles").getArray()).map(String::valueOf).toList())).optional();
     }
 
     public Optional<UserAccount> findByEmail(String normalisedEmail) {
@@ -113,9 +123,10 @@ public class UserRepository {
 
     public Optional<ProfileRow> findProfile(UUID userId) {
         return jdbc.sql("""
-                select u.id, u.email, u.phone, cp.display_name
+                select u.id, u.email, u.phone, coalesce(cp.display_name,sp.display_name) as display_name
                 from users u
                 left join citizen_profiles cp on cp.user_id = u.id
+                left join staff_profiles sp on sp.user_id = u.id
                 where u.id = :userId
                 """)
             .param("userId", userId)

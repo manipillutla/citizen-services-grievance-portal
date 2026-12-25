@@ -4,6 +4,7 @@ spring:
     locations: classpath:db/migration,classpath:db/demo
 app:
   security:
+    demo-password-reset: true
     jwt:
       secret: dev-only-secret-never-use-in-production-0123456789abcdef
     refresh:

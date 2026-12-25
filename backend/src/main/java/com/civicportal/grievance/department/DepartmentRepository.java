@@ -85,6 +85,13 @@ public class DepartmentRepository {
             .param("id", departmentId).query(Long.class).single();
     }
 
+    public Optional<AreaRow> findActiveArea(UUID id) {
+        return jdbc.sql("select id, code, name from areas where id = :id and active")
+            .param("id", id)
+            .query((rs, rowNum) -> new AreaRow(rs.getObject("id", UUID.class), rs.getString("code"), rs.getString("name")))
+            .optional();
+    }
+
     public List<AreaRow> findActiveAreas() {
         return jdbc.sql("select id, code, name from areas where active order by sort_order, name")
             .query((rs, rowNum) -> new AreaRow(

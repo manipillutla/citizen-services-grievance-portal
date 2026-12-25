@@ -30,7 +30,7 @@ public class JwtService {
         this.clock = clock;
     }
 
-    public AccessToken issue(UUID userId, Collection<String> roleCodes) {
+    public AccessToken issue(UUID userId, Collection<String> roleCodes, long sessionVersion, UUID familyId) {
         Instant now = clock.instant();
         Instant expiry = now.plus(settings.jwt().accessTokenTtl());
         JwtClaimsSet claims = JwtClaimsSet.builder()
@@ -40,6 +40,8 @@ public class JwtService {
             .subject(userId.toString())
             .id(UUID.randomUUID().toString())
             .claim("roles", List.copyOf(roleCodes))
+            .claim("sv", sessionVersion)
+            .claim("sid", familyId.toString())
             .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String token = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

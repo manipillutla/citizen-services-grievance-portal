@@ -29,6 +29,12 @@ describe('RegisterPage', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it('links the terms and the privacy notice from the checkbox label', () => {
+    renderPage(<RegisterPage />, fakeAuth(), '/register')
+    expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms')
+    expect(screen.getByRole('link', { name: 'Privacy notice' })).toHaveAttribute('href', '/privacy')
+  })
+
   it('asks the user to accept the terms', async () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)

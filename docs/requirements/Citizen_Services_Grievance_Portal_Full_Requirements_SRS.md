@@ -2150,3 +2150,31 @@ This log lists every inconsistency or gap found when the four project documents 
 | R-36 | FD-18 called the alphabet base-32, but excluding 0, O, 1, I and L leaves 31 characters (found while implementing the reference generator) | Wording corrected to a 31-character alphabet | SRS, Plan |
 
 **Not yet verified.** The wireframe sections of the Blueprint (sections 6 to 8), the metrics section (10) and the overview plan's installation checklist were not re-checked for conflicts in this pass.
+
+
+---
+
+## Implementation snapshot — V1010 (25 December 2026)
+
+The earlier requirement/design text remains the source of truth; this dated appendix records implementation rather than approving unresolved decisions. See [UI coverage](../design/UI-COVERAGE.md), [verification](../verification/V1010-VERIFICATION.md) and [update guide](../../UPDATE_GUIDE.md).
+
+Implemented core: business-hour SLA cycles, warning/breach/escalation, reasoned priority override, frozen configuration snapshots, versioned routing and default-policy administration, private evidence after submission, role profiles/password change, guarded staff/account administration with immediate session-generation checks, exceptional department reroute, scoped summary reports, past-officer history metadata and local demo reset. All previous catalogue, workflow, conversation, feedback and notification functions remain.
+
+Implementation choices requiring operational review before production: PostgreSQL byte storage (5 MiB/file, ten files per complaint) avoids losing files without a deployment change, but needs scanning, retention and/or an object-storage adapter before real use. Existing active cases use a clearly labelled SLA upgrade-time baseline; no historic outcomes are fabricated. Reset uses an inspectable dev/test outbox only; hosted delivery stays disabled. Default calendars/targets are synthetic demo settings, not statutory or service guarantees. The scheduler requires a live process. No arbitrary user-created permissions or new roles, no deployment change.
+
+Remaining: pre-submit evidence, real mail and notification templates, contact workflow, device/session management, auto-close/reminder policy, additional scoped SLA authoring, reporting/export and responsive/visual acceptance. Manager resolution review still needs owner decision. No requirement marked proposed is automatically approved by this implementation record.
+
+---
+
+## Release acceptance update — V1014 (25 December 2026)
+
+The V1010 snapshot above is historical. V1014 adds the planned P1 closure/reminder working defaults (FD-19), editable in-app notification labels, session list and immediate individual/all revocation, evidence selection before complaint acceptance (actual upload afterwards), staff evidence visibility/context, SHA-256 of stored bytes, new JPEG/PNG image metadata stripping, aggregate CSV, and authenticated support tickets with private admin reply. Notification previews remain generic and contain no complaint body. Optional permission-based phone/browser alerts use the portal's unread count while signed in and the page is running; no external SMS/email delivery, no service credentials.
+
+The closure switch starts enabled with seven calendar-day closure and day-five reminder on **new resolutions only**, with at least two days after actual reminder. Existing resolved rows are not retrospectively scheduled. If hosting sleeps, evaluation resumes later. The explicit switch pauses future checks; changed day values apply to newly scheduled resolutions. These remain demo defaults, not government commitments.
+
+For a same-day portfolio release, retain the complaint MVP scope and run the local test/release steps in [UPDATE_GUIDE.md](../../UPDATE_GUIDE.md). [UI coverage](../design/UI-COVERAGE.md) marks actual implemented/partial frames. [Verification](../verification/V1014-VERIFICATION.md) distinguishes test evidence from pending owner acceptance. The original decision register is not rewritten. No real email/SMS or verified phone ownership, malware scanning, scalable storage, persisted draft, map pin, scoped SLA authoring, dynamic permissions or advanced analytics has been added. DEC-025 resolution review remains an explicit owner decision outside MVP; service-application module and additional workflow automation remain post-MVP. No deployment-file modifications.
+
+
+## UI V2.1 implementation — 25 December 2026
+
+Owner-approved presentation revision layered on the V1014 schema. The [approved HTML](../design/CivicConnect_Figma_Design_Pack.html) is the current visual reference. Both Super Admin navigation groups are independent accordions; dashboard and account are pinned and only the central menu may overflow. The remaining three roles use direct, deduplicated links. Account settings consolidates profile, password, sessions and browser alerts. Service directory merges Services/Categories; old URL redirects. Signed-in help uses the existing private support API; fictitious contact information and repeated authenticated disclaimers are removed. Meaningful public/registration disclosure remains. Manager workload and aggregate reporting are separate views; aggregate CSV omits personal identifiers. Dashboards use live scoped data rather than illustrative metrics. No new schema, migration, API, deployment, environment or business-rule change; role and record-scope checks remain server-enforced. No approval of previously deferred decisions is implied. See [frame coverage](../design/UI-COVERAGE.md), [verification](../verification/UI-V2.1-VERIFICATION.md) and [update guide](../../UPDATE_GUIDE.md).

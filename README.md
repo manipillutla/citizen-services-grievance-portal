@@ -42,22 +42,15 @@ Items marked `PROPOSED` in SRS section 19 still need owner approval.
 - API documentation: OpenAPI.
 - Use synthetic demo data only; do not use real citizen sensitive information or Aadhaar.
 - No microservices, Kafka, native mobile app, or real government integration in the MVP unless separately approved.
-- Initial hosting target: one Render Docker web service (frontend + backend on one origin) with Neon PostgreSQL; see `deployment/DEPLOYMENT.md`.
 - Develop one small feature at a time: requirements → design → backend → tests → frontend → integration → documentation → commit.
 
 ## 4. Current project status and next step
 
-Implementation progress is recorded in the implementation log below; several planned screens and integrations remain incomplete. Do not treat the current application as a finished public-service system. For the initial portfolio deployment, follow [`deployment/DEPLOYMENT.md`](deployment/DEPLOYMENT.md).
+**V1014 / UI V2.2 — 26 December 2026 (UI-only polish release candidate).** Refines V2.1 with consistent navigation icons, simplified account dropdown, compact filters/actions/pagination, centered empty states, grouped report metrics, support and dashboard alignment, and responsive shared styling. The V2.1 HTML remains the approved historical frame reference; the [V2.2 polish addendum](docs/design/UI-V2.2-POLISH.md) describes the current refinements. Backend, database, migrations, deployment and dependencies remain unchanged. [Current UI verification](docs/verification/UI-V2.2-VERIFICATION.md).
 
-First inspect installed tools and machine resources (JDK 21, Git, Node.js/npm, PostgreSQL, editor, disk space and available RAM). Report what is already installed and install only what is missing or needed.
+**Previous V1014 backend baseline.** Retains the complete V1010 source and deployment configuration. Adds V1011–V1014: automatic closure and notifications settings, individually revocable authenticated sessions, evidence privacy/integrity and image metadata cleanup, and authenticated support requests. The citizen wizard selects evidence before review and uploads only after acceptance; reports export scoped summary CSV; phone-browser alert opt-in uses the notification inbox while the portal remains open, with no SMS/email provider.
 
-Before feature coding, complete and review the relevant design artefacts called out in the SRS and plan, including:
-- Physical PostgreSQL schema and first Flyway migration
-- OpenAPI contract for the first implementation slice
-- First-slice UI wireframes
-- Requirement-to-test traceability and acceptance checks
-
-Follow the phase exit criteria. Do not claim a build or test passed unless it was actually run and passed.
+Read [UPDATE_GUIDE.md](UPDATE_GUIDE.md) before overlaying source. Run local owner tests before deploying. The core complaint MVP is implemented; production email/SMS, malware scanning, advanced policies/analytics and owner-decision/post-MVP features are not represented as complete. [Verification](docs/verification/V1014-VERIFICATION.md) and [UI coverage](docs/design/UI-COVERAGE.md) enumerate evidence and limits.
 
 ## 5. Fresh coding-assistant session instructions
 
@@ -138,24 +131,31 @@ Password for all: `DemoPass#2026`
 | manager.triage@demo.example | Department Manager | Central Triage |
 | admin@demo.example | Super Admin (opens the Administration area) | - |
 
-These accounts can sign in through `POST /api/v1/auth/login` once the backend is running with the `dev` profile (the sign-in screen is not built yet).
+These synthetic accounts can sign in through the existing sign-in screen when the local backend is running with the `dev` profile. Never use this profile or its predictable demo credentials on a public server.
 
 ## 8. Implementation log
 
-| Slice (Detailed Plan section 19) | Status | What was actually verified |
-|---|---|---|
-| 1. Project skeleton | Done | Backend started on the owner's machine and `/actuator/health` returned `UP` (so it compiled and connected to PostgreSQL). Frontend lint, type-check, production build and unit tests pass (see slice 3). |
-| 2. Database foundation | Done | Migrations V1 to V4 and the demo seed applied to PostgreSQL 16 with `psql` (row counts and constraints checked) and, on the owner's machine, through Flyway when the backend started. |
-| 3. Authentication, backend | Done: tests pass on the owner's machine | Contract in `docs/api/openapi-auth.yaml`. Register, login, refresh with rotation and reuse detection, logout, `GET /me`, account lock after 5 failures, problem+json errors, audit events. The owner ran `mvn -B verify` with the database tests enabled: the code compiled and all unit and sign-in integration tests passed. |
-| 3. Authentication, frontend | Written and tested with a faked server | Sign-in, registration and a protected home page; in-memory access token, silent session restore via the refresh cookie, one automatic retry after a 401. Lint, type-check, production build and unit tests pass (57 tests across the whole frontend). **Not yet tried against the real backend.** The toolchain avoids native files; see `frontend/README.md`. |
-| 3. Remaining | Not started | Password reset (needs the email outbox), profile update. |
-| 4. Admin catalogue, backend | Done, pending one re-run | Contract in `docs/api/openapi-admin-catalogue.yaml`. Departments, categories and subcategories (create, edit, deactivate; nothing is deleted), category default department (managed as the category-level routing rule), read-only priority policies, citizen-facing catalogue and wards, Super Admin only (URL rule plus `@PreAuthorize`), every change audited. Guards: Central Triage cannot be deactivated; a department still used by routing or staff cannot be deactivated. On the owner's machine the code compiled and 5 of its 7 database tests passed; the other 2 failed because of a test-code bug (a JSONPath filter returns a list), now fixed and waiting for a re-run. |
-| 4. Admin catalogue, frontend | Written and tested with a faked server | Role guard and the Administration area: Departments, Categories and Subcategories as tables with modal editors. **Not yet tried against the real backend.** |
-| UI aligned to the design pack | Written and tested with a faked server | App shell with role sidebar, split sign-in layout, registration success, signed-out and access-denied frames, design tokens ported from the HTML pack. Lint, type-check, production build and 57 unit tests pass. **Not yet compared with the frames in a browser.** Frame-by-frame status: `docs/design/UI-COVERAGE.md`. |
+| Module | Current state |
+|---|---|
+| Identity and access | Public registration citizen-only; JWT and refresh rotation; active-account/current-role checks; local demo reset; own profile/password; multi-role selector. Production mail/SMS and device naming pending; active sessions are listed and revocable. |
+| Administration | Catalogue, priority/routing rules, default SLA/calendar, staff provisioning and role/department management, account status, global audited complaint access and reroute, audit viewer. |
+| Citizen | Public pages, submit/idempotency, tracking, messages, clarification, evidence selected before review and uploaded after acceptance, SLA, resolution/reopen, feedback, notifications and profile. |
+| Officer | Scoped assigned queue, start work, updates/notes, clarification, evidence, resolution/rejection, SLA, assignment history metadata. |
+| Manager | Department queue, assignment/reassignment, priority override, escalation, SLA watch, workload and date-period summaries. |
+| Database | Existing V1–V4 and V1001–V1010 unchanged; V1000 demo separate. V1004–V1010 add SLA, profiles, configuration history, files, session generation, reroutes and demo reset; V1011–V1014 add closure, session revocation, evidence privacy and support. |
+| Deployment | Existing Dockerfile, Render YAML, .dockerignore and deployment docs unchanged; application-level multipart limits and SPA routes updated. No push or deployment performed. |
 
-Also implemented and verified with plain Java: `ReferenceNumberGenerator` (FD-18, format `CSP-YYYY-XXXXXXXX`); its JUnit test class has not been run through Maven.
+## 9. UI coverage and verification
 
-## 9. UI coverage against the design pack
+**67 implemented, 26 partial, 1 not started** among 94 functional frames (16 more are design references). Weighted UI coverage 85%; not a production-readiness score. See [UI-COVERAGE.md](docs/design/UI-COVERAGE.md) and [V1014-VERIFICATION.md](docs/verification/V1014-VERIFICATION.md).
 
-The visual reference is `docs/design/CivicConnect_Figma_Design_Pack.html` (110 frames). `docs/design/UI-COVERAGE.md` lists every frame with its status (implemented, partial, API ready, not started), the MVP slice it belongs to and where the code differs from the frame. At the time of writing: 12 frames implemented, 12 partial (placeholder dashboards and CSS foundations), 3 with a ready API but no UI, and 68 not started, out of 95 screens and components.
-"# citizen-services-grievance-portal" 
+## 10. Release engineering
+
+- App roles remain CITIZEN, OFFICER, MANAGER, SUPER_ADMIN; registration must never create staff.
+- Run a local disposable test database and frontend checks before pushing. Do not use public Neon for tests.
+- Keep V1001 as the existing complaints version. Do not rename it to V5 or alter any applied checksum. See the migration guidance in [UPDATE_GUIDE.md](UPDATE_GUIDE.md).
+- Demo password-reset mail is visible only in the local dev/test admin outbox; no SMTP integration or public email delivery. Browser notification alerts are opt-in, generic and work only while the signed-in portal is open; no SMS, no backend push.
+- Evidence is database-backed to avoid ephemeral filesystem loss without changing deployment settings; object storage and malware scanning are recommended before public use.
+- Publicly hosted environments must not run the dev profile, demo users, or dev secret. The portal is an independent demonstration, not an official government service.
+
+[Workflow API](docs/api/complaint-workflow.md) · [Prior V1003 verification](docs/verification/V1003-VERIFICATION.md).

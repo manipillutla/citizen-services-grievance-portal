@@ -1,6 +1,8 @@
 # Frontend
 
-React 19 + TypeScript + Vite. Sign-in, registration and a protected home page are in place; complaint screens come in later slices.
+**UI V2.2 (V1014 schema):** Builds on the approved V2.1 menus and role workspaces with shared Icon, Pagination, RefreshButton and EmptyState components, compact filters, three-item account dropdown, readable report groupings, support/dashboard alignment and responsive styles. No new packages. See [polish addendum](../docs/design/UI-V2.2-POLISH.md), [coverage](../docs/design/UI-COVERAGE.md) and [verification](../docs/verification/UI-V2.2-VERIFICATION.md).
+
+React 19 + TypeScript + Vite. Public pages, sign-in/registration, all role workspaces, complaint submission/tracking, manual workflow, communications/feedback, inbox, oversight, SLA, evidence, profiles, routing and policies, account administration, reports and local demo reset screens are in place.
 
 ## Run (Windows PowerShell)
 
@@ -37,12 +39,12 @@ Builds are a little slower than with native tools. If your machine has no such p
 
 ```
 src/
-  api/        http client (token renewal, problem+json errors), auth and admin calls, in-memory token store
+  api/        http client (token renewal, problem+json errors), auth, admin, public catalogue, complaints, workflow and staff calls, in-memory token store
   auth/       AuthContext (session restore, login, logout), ProtectedRoute and RoleRoute (access-denied frame)
-  components/ Modal, PageHeader, RouteTabs, Pill, TextField, PasswordField, form controls
+  components/ Icon, ListControls, Modal, PageHeader, RouteTabs, Pill, TextField, PasswordField, form controls
   forms/      useLoad (data loading) and API error helpers
-  layout/     AppShell (role sidebar, breadcrumb), AuthLayout (split sign-in screen), navConfig (menus per role)
-  pages/      Login, Register, RegisterSuccess, SignedOut, Dashboard, admin/ (departments, categories, subcategories)
+  layout/     AppShell (role sidebar), PublicLayout (visitor header tabs and footer), HomeGate ("/" is the public home or the workspace), AuthLayout, navConfig
+  pages/      Login, Register, RegisterSuccess, SignedOut, Dashboard, public/ (landing and info pages), complaint/ (wizard), workflow/ (queues, details, timeline, actions, communication and feedback), NotificationsPage, admin/ (departments, categories, subcategories, staff, global complaint access and audit)
   test/       test helpers
   index.css   design tokens and component styles, ported from docs/design/CivicConnect_Figma_Design_Pack.html
 ```
@@ -55,3 +57,16 @@ Design reference: `docs/design/CivicConnect_Figma_Design_Pack.html`. Build statu
 - After a page reload the app calls `/api/v1/auth/refresh`; the browser sends the HttpOnly refresh cookie and the server rotates it.
 - Concurrent refresh calls share a single request, because the server treats a reused refresh token as theft and ends the session.
 - A 401 on a normal request triggers one refresh and one retry; if that fails the user is returned to the sign-in page.
+
+## V1010 release checks
+
+See [verification](../docs/verification/V1010-VERIFICATION.md) for exact build, lint and test results. The frontend adds SLA monitor/configuration, attachment upload/download, profile/password change, workspace selector, account management, routing and priority configuration, scoped reporting and reset screens. The production password-reset delivery adapter is not configured; the local demo outbox is only for dev/test.
+
+The access and refresh tokens are invalidated on account status, staff role/department or password changes. Workspace selection changes navigation, not the server-side authorization.
+
+
+## V1014 release candidate
+
+New screens: notification templates/closure policy, active sessions, support inbox. The complaint wizard now has five steps and files are queued in memory, then uploaded after acceptance. Officer evidence has visibility/context controls; reporting can export a local CSV of already authorized aggregate responses. The account menu allows optional secure-context browser alerts; permission must be granted, a small service worker only displays notifications (no request caching), and the signed-in portal must remain open. Actual SMS or email requires a separate provider; no external configuration needed for core workflows.
+
+See [V1014 verification](../docs/verification/V1014-VERIFICATION.md).

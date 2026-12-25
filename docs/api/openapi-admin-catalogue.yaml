@@ -30,6 +30,18 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/CatalogueCategory' }
+  /public/catalogue/categories:
+    get:
+      tags: [Catalogue (read)]
+      summary: Same as /catalogue/categories but readable without signing in (public website)
+      security: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CatalogueCategory' }
   /catalogue/categories/{categoryId}/subcategories:
     get:
       tags: [Catalogue (read)]

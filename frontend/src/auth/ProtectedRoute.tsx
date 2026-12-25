@@ -10,7 +10,7 @@ export default function ProtectedRoute() {
     return <p role="status" className="page-status">Loading your session…</p>
   }
   if (status === 'anonymous') {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search + location.hash }} />
   }
   return <Outlet />
 }

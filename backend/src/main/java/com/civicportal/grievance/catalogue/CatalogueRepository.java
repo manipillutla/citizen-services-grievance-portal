@@ -27,6 +27,13 @@ public class CatalogueRepository {
     public record PriorityPolicyRow(UUID id, String code, String name, String defaultPriority) {
     }
 
+    /** Everything the complaint module needs to know about a subcategory at submission time. */
+    public record SubmissionContext(UUID categoryId, String categoryName, UUID subcategoryId, String subcategoryName,
+                                    boolean askSafetyRisk, boolean askMultipleLocations, boolean askFacilityOutage,
+                                    String policyName, String basePriority, int safetyRiskUplift,
+                                    int multipleLocationsUplift, int facilityOutageUplift, String maxPriority) {
+    }
+
     private static final RowMapper<CategoryRow> CATEGORY_MAPPER = (rs, rowNum) -> new CategoryRow(
         rs.getObject("id", UUID.class), rs.getString("code"), rs.getString("name"),
         rs.getString("description"), rs.getInt("sort_order"), rs.getBoolean("active"));
@@ -239,6 +246,28 @@ public class CatalogueRepository {
             .param("outage", s.askFacilityOutage())
             .param("active", s.active())
             .update();
+    }
+
+    /** An active subcategory of an active category with an active priority policy, or empty. */
+    public Optional<SubmissionContext> findSubmissionContext(UUID subcategoryId) {
+        return jdbc.sql("""
+                select c.id as category_id, c.name as category_name, s.id as subcategory_id, s.name as subcategory_name,
+                       s.ask_safety_risk, s.ask_multiple_locations, s.ask_facility_outage,
+                       p.name as policy_name, p.default_priority, p.safety_risk_uplift,
+                       p.multiple_locations_uplift, p.facility_outage_uplift, p.max_priority
+                from subcategories s
+                join categories c on c.id = s.category_id and c.active
+                join priority_policies p on p.id = s.priority_policy_id and p.active
+                where s.id = :id and s.active
+                """)
+            .param("id", subcategoryId)
+            .query((rs, rowNum) -> new SubmissionContext(
+                rs.getObject("category_id", UUID.class), rs.getString("category_name"),
+                rs.getObject("subcategory_id", UUID.class), rs.getString("subcategory_name"),
+                rs.getBoolean("ask_safety_risk"), rs.getBoolean("ask_multiple_locations"), rs.getBoolean("ask_facility_outage"),
+                rs.getString("policy_name"), rs.getString("default_priority"), rs.getInt("safety_risk_uplift"),
+                rs.getInt("multiple_locations_uplift"), rs.getInt("facility_outage_uplift"), rs.getString("max_priority")))
+            .optional();
     }
 
     // ------------------------------------------------------------------ priority policies (read only)

@@ -57,9 +57,9 @@ export default function AdminSubcategoriesPage() {
             <div className="table-wrap">
               <table className="table">
                 <caption className="visually-hidden">Subcategories</caption>
-                <thead><tr><th scope="col">Code</th><th scope="col">Subcategory</th><th scope="col">Category</th><th scope="col">Base priority</th><th scope="col">Status</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr></thead>
+                <thead><tr><th scope="col">Code</th><th scope="col">Subcategory</th><th scope="col">Category</th><th scope="col">Base priority</th><th scope="col">Status</th><th scope="col" className="action-header"><span className="visually-hidden">Actions</span></th></tr></thead>
                 <tbody>
-                  {visible.length === 0 && <tr><td colSpan={6}>No subcategories match this filter.</td></tr>}
+                  {visible.length === 0 && <tr><td className="empty-cell" colSpan={6}>No subcategories match this filter.</td></tr>}
                   {visible.map((s) => (
                     <tr key={s.id}>
                       <td className="code">{s.code}</td>
@@ -67,7 +67,7 @@ export default function AdminSubcategoriesPage() {
                       <td>{categoryName.get(s.categoryId) ?? 'Unknown'}</td>
                       <td>{policyName.get(s.priorityPolicyId) ?? 'Unknown'}</td>
                       <td><ActivePill active={s.active} /></td>
-                      <td><button type="button" className="btn2 btn-sm" aria-label={`Edit subcategory ${s.name}`}
+                      <td className="action-cell"><button type="button" className="btn2 btn-sm" aria-label={`Edit subcategory ${s.name}`}
                         onClick={() => { setNotice(null); setEditor({ subcategory: s }) }}>Edit</button></td>
                     </tr>
                   ))}

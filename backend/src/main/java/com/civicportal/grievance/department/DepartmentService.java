@@ -42,6 +42,11 @@ public class DepartmentService {
             .map(a -> new AreaResponse(a.id(), a.code(), a.name())).toList();
     }
 
+    @Transactional(readOnly = true)
+    public java.util.Optional<AreaResponse> findActiveArea(UUID id) {
+        return departments.findActiveArea(id).map(a -> new AreaResponse(a.id(), a.code(), a.name()));
+    }
+
     @Transactional
     public DepartmentResponse create(UUID actorId, CreateDepartmentRequest request) {
         String code = request.code().trim();

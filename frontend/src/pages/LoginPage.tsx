@@ -31,7 +31,7 @@ export default function LoginPage() {
   const { status, login } = useAuth()
   const navigate = useNavigate()
   const state = (useLocation().state ?? {}) as LocationState
-  const destination = state.from && state.from.startsWith('/') ? state.from : '/'
+  const destination = state.from && state.from.startsWith('/') && !state.from.startsWith('//') ? state.from : '/'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -78,7 +78,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout showDisclosure>
       <div className="eyebrow">Welcome back</div>
       <h1 className="h1">Log in</h1>
       <p className="muted">Use your CivicConnect account.</p>
@@ -91,6 +91,7 @@ export default function LoginPage() {
           value={email} onChange={(e) => setEmail(e.target.value)} error={fieldErrors.email} disabled={submitting} />
         <PasswordField id="password" label="Password" autoComplete="current-password" inputRef={passwordRef}
           value={password} onChange={(e) => setPassword(e.target.value)} error={fieldErrors.password} disabled={submitting} />
+        <p className="hint forgot-link"><Link to="/forgot-password">Forgot password?</Link></p>
         <button type="submit" className="btn btn-block" disabled={submitting}>
           {submitting ? 'Signing in…' : 'Log in'}
         </button>
@@ -99,9 +100,6 @@ export default function LoginPage() {
       <p className="muted" style={{ textAlign: 'center', marginTop: 22 }}>
         New here? <Link to="/register">Create an account</Link>
       </p>
-      {import.meta.env.DEV && (
-        <p className="hint" style={{ textAlign: 'center' }}>Local demo account: citizen1@demo.example (password is in the README).</p>
-      )}
     </AuthLayout>
   )
 }

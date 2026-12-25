@@ -1,3 +1,4 @@
+import { EmptyState } from '../../components/ListControls'
 import { useState } from 'react'
 import { listDepartments, type Department } from '../../api/admin'
 import { ActivePill } from '../../components/Pill'
@@ -32,14 +33,14 @@ export default function AdminDepartmentsPage() {
         <div className="table-wrap">
           <table className="table">
             <caption className="visually-hidden">Departments</caption>
-            <thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Status</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr></thead>
+            <thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Status</th><th scope="col" className="action-header"><span className="visually-hidden">Actions</span></th></tr></thead>
             <tbody>
               {state.data.map((d) => (
                 <tr key={d.id}>
                   <td className="code">{d.code}</td>
                   <td>{d.name}</td>
                   <td><ActivePill active={d.active} /> {d.triage && <span className="pill">System</span>}</td>
-                  <td>
+                  <td className="action-cell">
                     <button type="button" className="btn2 btn-sm" aria-label={`Edit ${d.name}`}
                       onClick={() => { setNotice(null); setEditor({ mode: 'edit', department: d }) }}>Edit</button>
                   </td>
@@ -47,6 +48,7 @@ export default function AdminDepartmentsPage() {
               ))}
             </tbody>
           </table>
+          {!state.data.length && <EmptyState title="No departments found."/>}
         </div>
       )}
       <div className="alert info">

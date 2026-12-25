@@ -41,11 +41,11 @@ export function TextAreaField({
 
 export function CheckboxField({
   id, label, hint, ...rest
-}: Omit<BaseProps, 'error'> & Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'type'>) {
+}: Omit<BaseProps, 'error' | 'label'> & { label: ReactNode } & Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'type'>) {
   return (
     <div className="field field-checkbox">
       <label htmlFor={id}>
-        <input id={id} type="checkbox" aria-describedby={hint ? `${id}-hint` : undefined} {...rest} /> {label}
+        <input id={id} type="checkbox" aria-describedby={hint ? `${id}-hint` : undefined} {...rest} /><span>{label}</span>
       </label>
       {hint && <p id={`${id}-hint`} className="hint">{hint}</p>}
     </div>

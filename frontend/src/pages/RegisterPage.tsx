@@ -96,10 +96,10 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthLayout headline="Create an account in a minute.">
+    <AuthLayout showDisclosure headline="Create an account in a minute.">
       <div className="eyebrow">Citizen registration</div>
       <h1 className="h1">Create your account</h1>
-      <p className="muted">Free for residents. Use demo details only — this is a demonstration portal.</p>
+      <p className="muted">Create your citizen account to submit and track complaints.</p>
 
       {formError && <p role="alert" className="banner banner-error">{formError}</p>}
 
@@ -115,7 +115,7 @@ export default function RegisterPage() {
           value={values.password} onChange={(e) => setValue('password', e.target.value)} error={errors.password} />
         <PasswordField id="confirmPassword" label="Confirm password" autoComplete="new-password"
           value={values.confirmPassword} onChange={(e) => setValue('confirmPassword', e.target.value)} error={errors.confirmPassword} />
-        <CheckboxField id="terms" label="I accept the Terms and Privacy notice" checked={terms}
+        <CheckboxField id="terms" label={<>I accept the <Link to="/terms" target="_blank">Terms</Link> and <Link to="/privacy" target="_blank">Privacy notice</Link></>} checked={terms}
           onChange={(e) => setTerms(e.target.checked)} />
         {errors.terms && <p className="field-error" style={{ marginTop: -10 }}>{errors.terms}</p>}
         <button type="submit" className="btn btn-block" disabled={submitting} style={{ marginTop: 16 }}>

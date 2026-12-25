@@ -7,7 +7,12 @@ spring:
   flyway:
     locations: classpath:db/migration
 app:
+  closure:
+    scheduler-enabled: false
+  sla:
+    scheduler-enabled: false
   security:
+    demo-password-reset: true
     jwt:
       secret: test-only-secret-0123456789-0123456789-abcdef
     refresh:

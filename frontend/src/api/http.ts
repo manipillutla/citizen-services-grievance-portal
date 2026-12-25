@@ -61,7 +61,7 @@ export interface RequestOptions {
 
 async function send(path: string, options: RequestOptions, token: string | null): Promise<Response> {
   const headers: Record<string, string> = { Accept: 'application/json', ...options.headers }
-  if (options.body !== undefined) {
+  if (options.body !== undefined && !(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json'
   }
   if (token) {
@@ -71,7 +71,7 @@ async function send(path: string, options: RequestOptions, token: string | null)
     return await fetch(path, {
       method: options.method ?? 'GET',
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: options.body === undefined ? undefined : options.body instanceof FormData ? options.body : JSON.stringify(options.body),
       signal: options.signal,
     })
   } catch (error) {
@@ -82,7 +82,7 @@ async function send(path: string, options: RequestOptions, token: string | null)
   }
 }
 
-export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function authorizedResponse(path: string, options: RequestOptions): Promise<Response> {
   const useAuth = options.auth ?? true
   let response = await send(path, options, useAuth ? getAccessToken() : null)
 
@@ -98,10 +98,23 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   if (!response.ok) {
     throw await errorFromResponse(response)
   }
+  return response
+}
+
+export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await authorizedResponse(path, options)
+  if (response.status === 202) {
+    const body = await response.text()
+    return body ? JSON.parse(body) as T : undefined as T
+  }
   if (response.status === 204) {
     return undefined as T
   }
   return (await response.json()) as T
+}
+
+export async function apiBlob(path: string): Promise<Blob> {
+  return (await authorizedResponse(path, { headers: { Accept: "application/octet-stream" } })).blob()
 }
 
 export { ApiError }

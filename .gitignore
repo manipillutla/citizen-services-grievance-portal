@@ -33,5 +33,10 @@ frontend/*.tsbuildinfo
 uploads/
 storage/
 *.dump
+
+# Local Neon configuration
 .neon
+
+# Node dependencies
 node_modules/
+**/node_modules/

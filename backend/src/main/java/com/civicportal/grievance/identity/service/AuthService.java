@@ -132,12 +132,12 @@ public class AuthService {
         users.resetFailedLogins(user.id());
         List<String> roles = users.findRoleCodes(user.id());
         String refreshToken = TokenCodec.newOpaqueToken();
-        UUID tokenId = UUID.randomUUID();
-        refreshTokens.insert(tokenId, user.id(), UUID.randomUUID(), TokenCodec.sha256Hex(refreshToken),
-            now.plus(settings.refresh().ttl()));
+        UUID tokenId = UUID.randomUUID(), familyId=UUID.randomUUID();
+        refreshTokens.insert(tokenId, user.id(), familyId, TokenCodec.sha256Hex(refreshToken),
+            now.plus(settings.refresh().ttl()), user.sessionVersion());
         audit.record("LOGIN_SUCCESS", user.id(), primaryRole(roles), "USER", user.id().toString(),
             AuditService.SUCCESS, null, Map.of());
-        return new LoginResult(jwtService.issue(user.id(), roles), refreshToken);
+        return new LoginResult(jwtService.issue(user.id(), roles, user.sessionVersion(),familyId), refreshToken);
     }
 
     // ------------------------------------------------------------------ refresh (rotation + reuse detection)
@@ -171,11 +171,11 @@ public class AuthService {
                 AuditService.DENIED, "REVOKED_TOKEN_PRESENTED", Map.of());
             return new RefreshOutcome(null, true);
         }
-        if (!row.expiresAt().isAfter(now)) {
+        if (!row.expiresAt().isAfter(now) || refreshTokens.familyRevoked(row.familyId())) {
             return new RefreshOutcome(null, true);
         }
         Optional<UserAccount> user = users.findById(row.userId());
-        if (user.isEmpty() || !user.get().isActive()) {
+        if (user.isEmpty() || !user.get().isActive() || row.sessionVersion()!=user.get().sessionVersion()) {
             refreshTokens.revokeFamily(row.familyId(), now);
             return new RefreshOutcome(null, true);
         }
@@ -183,9 +183,9 @@ public class AuthService {
         String newToken = TokenCodec.newOpaqueToken();
         UUID newId = UUID.randomUUID();
         refreshTokens.insert(newId, row.userId(), row.familyId(), TokenCodec.sha256Hex(newToken),
-            now.plus(settings.refresh().ttl()));
+            now.plus(settings.refresh().ttl()), user.get().sessionVersion());
         refreshTokens.markReplaced(row.id(), newId, now);
-        return new RefreshOutcome(new LoginResult(jwtService.issue(row.userId(), roles), newToken), false);
+        return new RefreshOutcome(new LoginResult(jwtService.issue(row.userId(), roles, user.get().sessionVersion(),row.familyId()), newToken), false);
     }
 
     // ------------------------------------------------------------------ logout

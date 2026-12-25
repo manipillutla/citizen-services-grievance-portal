@@ -67,6 +67,12 @@ public class CatalogueService {
         return repository.findOfferedSubcategories(category.id()).stream().map(CatalogueService::toOffered).toList();
     }
 
+    /** Used by the complaint module: the chosen subcategory with its question flags and priority policy. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<CatalogueRepository.SubmissionContext> submissionContext(UUID subcategoryId) {
+        return repository.findSubmissionContext(subcategoryId);
+    }
+
     // ------------------------------------------------------------------ admin: categories
 
     @Transactional(readOnly = true)

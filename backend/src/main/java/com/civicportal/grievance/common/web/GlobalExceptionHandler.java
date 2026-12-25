@@ -58,6 +58,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
                                                              HttpStatusCode statusCode, WebRequest request) {
         int value = statusCode.value();
+        if (ex instanceof org.springframework.web.multipart.MaxUploadSizeExceededException) {
+            return respond(413, "ATTACHMENT_TOO_LARGE", "File too large", "Files must be at most 5 MB.", null, headers);
+        }
         String code;
         if (ex instanceof HttpMessageNotReadableException) {
             code = "MALFORMED_REQUEST";

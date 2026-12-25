@@ -1,0 +1,85 @@
+openapi: 3.0.3
+info:
+  title: Citizen Services & Grievance Portal - Complaint submission API (slice 5)
+  version: 0.1.0
+  description: |
+    Submit a complaint (design frames CIT-002 to CIT-007). Source requirements: SRS v0.3 FR-04, FR-04.13, FD-18, FD-27, FD-31.
+    Portfolio/demo project, synthetic data only. Errors use application/problem+json (see the auth contract).
+
+    What one successful call does, in a single transaction: stores the complaint; chooses the receiving department
+    (best matching active routing rule, otherwise the Central Triage department); calculates the starting priority from
+    the subcategory's priority policy and the citizen's answers; writes the status history SUBMITTED then UNDER_REVIEW
+    (system transition T01); writes an audit event. Priority due dates (SLA) are added in a later slice.
+servers:
+  - url: http://localhost:8080/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /complaints:
+    post:
+      summary: Submit a complaint (citizens only)
+      description: |
+        Requires the CITIZEN role; staff receive 403. Requires an `Idempotency-Key` header. Repeating a request with the same
+        key returns the original complaint with status 200 instead of creating another. At most 10 complaints per citizen per
+        hour (429 TOO_MANY_SUBMISSIONS).
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: A unique value per submission attempt, 8 to 64 letters, digits, hyphens or underscores (for example a UUID).
+          schema: { type: string, minLength: 8, maxLength: 64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateComplaint' }
+      responses:
+        '201':
+          description: Complaint created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ComplaintCreated' }
+        '200':
+          description: The Idempotency-Key was already used; the original complaint is returned
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ComplaintCreated' }
+        '400':
+          description: |
+            VALIDATION_ERROR with fieldErrors (title, description, incidentDate, areaId, locality, streetOrLandmark, postalCode,
+            categoryId, subcategoryId), IDEMPOTENCY_KEY_REQUIRED or IDEMPOTENCY_KEY_INVALID
+        '401': { description: UNAUTHENTICATED }
+        '403': { description: ACCESS_DENIED (not a citizen) }
+        '429': { description: TOO_MANY_SUBMISSIONS }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    CreateComplaint:
+      type: object
+      required: [categoryId, subcategoryId, title, description, locality, streetOrLandmark]
+      properties:
+        categoryId: { type: string, format: uuid, description: An active category }
+        subcategoryId: { type: string, format: uuid, description: An active subcategory of that category }
+        title: { type: string, minLength: 5, maxLength: 100, description: After trimming }
+        description: { type: string, minLength: 20, maxLength: 1000, description: After trimming }
+        incidentDate: { type: string, format: date, description: Optional; not in the future (Asia/Kolkata) }
+        areaId: { type: string, format: uuid, description: Optional active ward from /catalogue/areas }
+        locality: { type: string, maxLength: 120 }
+        streetOrLandmark: { type: string, maxLength: 200 }
+        postalCode: { type: string, description: 'Optional, 3 to 10 letters, digits, spaces or hyphens' }
+        safetyRisk: { type: boolean, nullable: true, description: 'Used only if the subcategory asks it. Omit for "don''t know".' }
+        multipleLocations: { type: boolean, nullable: true, description: Used only if the subcategory asks it }
+        facilityOutage: { type: boolean, nullable: true, description: Used only if the subcategory asks it }
+    ComplaintCreated:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        referenceNumber: { type: string, example: CSP-2026-7K4M9Q2X, description: 'Random, non-sequential lookup key; never grants access' }
+        status: { type: string, example: UNDER_REVIEW }
+        priority: { type: string, enum: [LOW, NORMAL, HIGH, URGENT] }
+        submittedAt: { type: string, format: date-time }
+        categoryName: { type: string }
+        subcategoryName: { type: string }
+        departmentName: { type: string, description: The receiving department, or Central Triage }
+        message: { type: string }
