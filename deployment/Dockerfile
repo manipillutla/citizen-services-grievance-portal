@@ -14,7 +14,8 @@ COPY backend/pom.xml backend/pom.xml
 COPY backend/src backend/src
 COPY --from=frontend-build /workspace/frontend/dist/ backend/src/main/resources/static/
 WORKDIR /workspace/backend
-RUN mvn -B -DskipTests package
+COPY deployment/maven-settings.xml /tmp/maven-settings.xml
+RUN mvn -B -s /tmp/maven-settings.xml -DskipTests package
 
 # Small runtime image. Render supplies PORT; Spring Boot reads it from the environment.
 FROM eclipse-temurin:21-jre-jammy AS runtime
